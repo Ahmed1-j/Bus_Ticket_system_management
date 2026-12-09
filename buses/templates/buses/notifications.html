@@ -1,0 +1,7 @@
+{% extends 'buses/base.html' %}
+{% block title %}Notifications{% endblock %}
+{% block breadcrumb %}Notifications{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">WORKSPACE ACTIVITY</p><h1>Notifications</h1><p class="text-secondary mb-0">Recent events derived from bookings and payment records.</p></div></section>
+<div class="notification-list">{% for item in items %}<article class="notification-item"><span class="notification-icon"><i class="bi {% if item.pk %}bi-ticket-perforated{% else %}bi-receipt{% endif %}"></i></span><div class="notification-copy"><strong>{{ item.title }}</strong><span>{{ item.detail }}</span></div><time>{{ item.timestamp|date:'M j, Y H:i' }}</time>{% if item.pk %}<a class="notification-open" href="{% url item.url item.pk %}" aria-label="Open notification"><i class="bi bi-arrow-up-right"></i></a>{% else %}<a class="notification-open" href="{% url item.url %}" aria-label="Open payments"><i class="bi bi-arrow-up-right"></i></a>{% endif %}</article>{% empty %}<div class="empty-state"><div class="empty-illustration"><i class="bi bi-bell-slash"></i></div><strong>Nothing new yet</strong><p class="mb-0">Bookings and payment activity will appear here.</p></div>{% endfor %}</div>
+{% endblock %}

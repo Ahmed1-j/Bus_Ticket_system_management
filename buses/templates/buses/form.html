@@ -1,0 +1,22 @@
+{% extends 'buses/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block breadcrumb %}{{ title }}{% endblock %}
+{% block content %}
+<section class="form-edit-page">
+  <header class="form-edit-heading"><p class="eyebrow">ROUTEBOOK / RECORD EDITION</p><h1>{{ title }}</h1><p>Fields marked required must be complete before this record is filed.</p></header>
+  <div class="form-edit-layout">
+    <aside class="form-margin-note"><span>ENTRY / {{ form|length|stringformat:'02d' }} FIELDS</span><i class="bi bi-pencil-square"></i><p>Keep service and passenger information current. Changes are saved to the local workspace.</p></aside>
+    <form method="post" class="form-panel">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}
+        <div class="form-field-row">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required-mark">*</span>{% endif %}</label>
+          <div class="form-field-control">{{ field }}{% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}{% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+        </div>
+      {% endfor %}
+      <div class="form-actions"><button class="btn btn-primary" type="submit"><i class="bi bi-check2 me-1"></i>Save record</button><a class="btn btn-outline-secondary" href="javascript:history.back()">Cancel</a></div>
+    </form>
+  </div>
+</section>
+{% endblock %}

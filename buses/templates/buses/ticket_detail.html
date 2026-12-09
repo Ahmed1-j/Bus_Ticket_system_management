@@ -1,0 +1,12 @@
+{% extends 'buses/base.html' %}
+{% block title %}Ticket {{ booking.reference }}{% endblock %}
+{% block breadcrumb %}Tickets / {{ booking.reference }}{% endblock %}
+{% block content %}
+<section class="page-heading no-print"><div><p class="eyebrow">TRAVEL DOCUMENT</p><h1>Ticket details</h1></div><div class="heading-actions"><a class="btn btn-outline-secondary" href="{% url 'buses:ticket_list' %}">Back to tickets</a><button class="btn btn-primary" type="button" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print ticket</button></div></section>
+<article class="ticket-sheet">
+  <header class="ticket-header"><div class="ticket-brand"><span class="brand-mark"><i class="bi bi-signpost-split-fill"></i></span><div><strong>Routebook</strong><small>INTERCITY / PASSENGER COPY</small></div></div><div class="ticket-reference"><span>BOOKING REFERENCE</span><strong>{{ booking.reference }}</strong><span class="status-pill {% if booking.status == 'booked' %}status-active{% else %}status-cancelled{% endif %}">{{ booking.get_status_display }}</span></div></header>
+  <div class="ticket-route"><div><span>ORIGIN / 01</span><strong>{{ booking.trip.route.origin }}</strong></div><i class="bi bi-arrow-right"></i><div><span>DESTINATION / 02</span><strong>{{ booking.trip.route.destination }}</strong></div></div>
+  <div class="ticket-details-grid"><div><span>Passenger</span><strong>{{ booking.passenger.full_name }}</strong></div><div><span>Travel date</span><strong>{{ booking.trip.departure_date|date:'l, F j, Y' }}</strong></div><div><span>Departure</span><strong>{{ booking.trip.departure_time|time:'H:i' }}</strong></div><div><span>Arrival</span><strong>{{ booking.trip.arrival_time|time:'H:i' }}</strong></div><div><span>Vehicle</span><strong>{{ booking.trip.bus.bus_name }} / {{ booking.trip.bus.bus_number }}</strong></div><div><span>Seat assignment</span><strong>{{ booking.seat_number|stringformat:'02d' }}</strong></div><div><span>Passenger contact</span><strong>{{ booking.passenger.phone }}</strong></div><div><span>Fare recorded</span><strong>{{ booking.ticket_price|floatformat:2 }}</strong></div></div>
+  <footer class="ticket-footer"><span>ISSUED {{ booking.booked_at|date:'M j, Y H:i' }}</span><span>Present the booking reference when boarding.</span></footer>
+</article>
+{% endblock %}

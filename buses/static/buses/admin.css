@@ -1,0 +1,208 @@
+ :root {
+  color-scheme: light;
+  --primary: #bd5b37;
+  --secondary: #33332f;
+  --accent: #bd5b37;
+  --primary-fg: #fffaf3;
+  --body-fg: #30312d;
+  --body-bg: #f5f2eb;
+  --body-quiet-color: #76766d;
+  --body-loud-color: #272924;
+  --header-color: #fffaf3;
+  --header-branding-color: #fffaf3;
+  --header-bg: #292b28;
+  --header-link-color: #f4e8d9;
+  --breadcrumbs-fg: #e8dfd1;
+  --breadcrumbs-link-fg: #fffaf3;
+  --breadcrumbs-bg: #45443f;
+  --link-fg: #9c472d;
+  --link-hover-color: #73341f;
+  --link-selected-fg: #73341f;
+  --hairline-color: #ded8cd;
+  --border-color: #ded8cd;
+  --darkened-bg: #eeeae1;
+  --selected-bg: #f2e7dc;
+  --selected-row: #f2e7dc;
+  --button-fg: #fffaf3;
+  --button-bg: #bd5b37;
+  --button-hover-bg: #9c472d;
+  --default-button-bg: #33332f;
+  --default-button-hover-bg: #22231f;
+  --close-button-bg: #77776e;
+  --close-button-hover-bg: #55564f;
+  --delete-button-bg: #8d3930;
+  --delete-button-hover-bg: #702b25;
+  --object-tools-bg: #33332f;
+  --object-tools-hover-bg: #22231f;
+  --font-family-primary: "DM Sans", "Segoe UI", sans-serif;
+  --font-family-monospace: Consolas, monospace;
+}
+
+body {
+  background: var(--body-bg);
+  font-family: "DM Sans", "Segoe UI", sans-serif;
+}
+
+#header {
+  border-bottom: 3px solid #bd5b37;
+  box-shadow: 0 4px 16px rgba(27, 31, 27, .12);
+  min-height: 60px;
+  padding: 10px 24px;
+}
+
+#site-name { align-items: center; display: flex; }
+.routebook-admin-brand { align-items: center; color: #fffaf3 !important; display: flex; gap: 10px; text-decoration: none; }
+.routebook-admin-brand > span:last-child { display: flex; flex-direction: column; line-height: 1.1; }
+.routebook-admin-brand strong { font-size: 17px; font-weight: 700; }
+.routebook-admin-brand small { color: #d3c4b2; font-size: 9px; letter-spacing: 1.25px; margin-top: 4px; }
+.routebook-admin-mark { align-items: center; background: #bd5b37; border-radius: 9px; color: #fffaf3; display: inline-flex; font-size: 19px; font-weight: 700; height: 36px; justify-content: center; width: 36px; }
+.routebook-admin-context { color: #d3c4b2; font-size: 12px; font-weight: 500; }
+.routebook-admin-links { align-items: center; display: flex; gap: 20px; }
+.routebook-dashboard-link { align-items: center; border: 1px solid rgba(255,250,243,.22); border-radius: 5px; color: #fffaf3 !important; display: inline-flex; font-size: 12px; gap: 7px; padding: 7px 10px; text-decoration: none; transition: background .16s ease, border-color .16s ease; }
+.routebook-dashboard-link:hover { background: rgba(255,250,243,.1); border-color: rgba(255,250,243,.45); }
+.routebook-dashboard-link span { color: #e29a75; font-size: 15px; }
+
+#content, #content-main, #content-related { color: var(--body-fg); }
+#content { padding: 28px 30px; }
+#content h1 { color: #282a26; font-size: 25px; font-weight: 700; }
+.dashboard #content { max-width: 1500px; }
+.module, .inline-group, .submit-row, .form-row { border-color: var(--hairline-color); }
+.module, .inline-group { border: 1px solid var(--hairline-color); border-radius: 7px; box-shadow: 0 5px 16px rgba(46, 43, 36, .045); overflow: hidden; }
+.module h2, .module caption, .inline-group h2 { background: #eae5da; color: #33332f; font-size: 13px; font-weight: 700; padding: 12px 14px; }
+.module table th, .module table td { padding: 10px 13px; }
+.row1 { background: #fffdf9; }
+.row2 { background: #f3f0e9; }
+tr:hover td, tr:hover th { background: #f4e8dc; }
+.breadcrumbs { box-shadow: inset 0 -1px rgba(255,255,255,.08); font-size: 12px; padding: 11px 26px; }
+input, textarea, select, .vTextField, .vLargeTextField, .selector select { border-color: #d4cdc0 !important; border-radius: 4px !important; }
+input:focus, textarea:focus, select:focus { border-color: #bd5b37 !important; box-shadow: 0 0 0 2px rgba(189,91,55,.15) !important; outline: 0; }
+.button, input[type=submit], input[type=button], .submit-row input, a.button { border-radius: 4px; font-weight: 600; transition: background-color .16s ease, transform .16s ease; }
+.button:hover, input[type=submit]:hover, input[type=button]:hover, a.button:hover { transform: translateY(-1px); }
+.selector-chosen h2 { background: #eae5da; }
+#changelist-filter h2 { background: #33332f; color: #fffaf3; }
+#changelist-filter li.selected a { color: #9c472d; font-weight: 700; }
+.object-tools a { border-radius: 4px; }
+.messagelist li { border-radius: 4px; box-shadow: 0 3px 12px rgba(42,41,37,.06); }
+.login #container { border: 1px solid #ded8cd; border-radius: 8px; box-shadow: 0 14px 40px rgba(38,36,31,.1); overflow: hidden; }
+.login #header { padding-left: 18px; }
+.login #content { padding: 23px 26px; }
+#footer { color: #77766e; padding: 14px 24px; }
+
+@media (max-width: 767px) {
+  #header { padding: 9px 14px; }
+  #content { padding: 20px 14px; }
+  .breadcrumbs { padding-inline: 14px; }
+  .routebook-admin-context { display: none; }
+  .routebook-dashboard-link { font-size: 11px; padding: 6px 8px; }
+}
+
+body.login {
+  align-items: flex-start;
+  background-color: #e9e5dc;
+  background-image: repeating-linear-gradient(90deg, transparent 0, transparent 79px, rgba(48,49,45,.035) 80px);
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+  padding: clamp(32px, 11vh, 105px) 16px 40px;
+}
+
+body.login #container {
+  background: #fffdf9;
+  border: 1px solid #d8d0c3;
+  border-radius: 12px;
+  box-shadow: 0 24px 70px rgba(38,36,31,.16);
+  margin: 0;
+  max-width: 460px;
+  overflow: hidden;
+  width: 100%;
+}
+
+body.login #header {
+  align-items: center;
+  background: #292b28;
+  border: 0;
+  border-top: 5px solid #bd5b37;
+  box-shadow: none;
+  display: flex;
+  justify-content: center;
+  min-height: 150px;
+  padding: 28px 30px 34px;
+  position: relative;
+}
+
+body.login #header::after {
+  bottom: 17px;
+  color: #c9bba9;
+  content: "SECURE STAFF ACCESS";
+  font-size: 9px;
+  font-weight: 600;
+  left: 0;
+  letter-spacing: 2px;
+  position: absolute;
+  right: 0;
+  text-align: center;
+}
+
+body.login #branding { text-align: center; }
+body.login .routebook-admin-brand { gap: 13px; }
+body.login .routebook-admin-mark { border-radius: 11px; height: 45px; width: 45px; }
+body.login .routebook-admin-brand strong { font-size: 23px; }
+body.login .routebook-admin-brand small { font-size: 9px; }
+body.login #content { background: #fffdf9; padding: 30px 38px 35px; }
+body.login #content-main::before {
+  color: #292b28;
+  content: "Welcome back";
+  display: block;
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 5px;
+}
+body.login #content-main::after {
+  color: #76766d;
+  content: "Sign in to manage buses, routes and schedules.";
+  display: block;
+  font-size: 12px;
+  margin-top: 22px;
+  text-align: center;
+}
+body.login #content-main form { margin-top: 20px; }
+body.login #content-main form .form-row { margin: 0 0 15px; padding: 0; }
+body.login #content-main label { color: #45443f; display: block; float: none; font-size: 12px; font-weight: 600; margin-bottom: 6px; text-align: left; width: auto; }
+body.login #content-main input[type=text],
+body.login #content-main input[type=password] {
+  background: #fff;
+  border: 1px solid #d7d0c5 !important;
+  border-radius: 6px !important;
+  box-sizing: border-box;
+  color: #30312d;
+  font-size: 14px;
+  height: 44px;
+  padding: 10px 12px;
+  width: 100%;
+}
+body.login #content-main input[type=text]:focus,
+body.login #content-main input[type=password]:focus { border-color: #bd5b37 !important; box-shadow: 0 0 0 3px rgba(189,91,55,.14) !important; }
+body.login #content-main .submit-row { background: transparent; border: 0; margin: 22px 0 0; padding: 0; }
+body.login #content-main .submit-row input[type=submit] {
+  background: #bd5b37;
+  border: 0;
+  border-radius: 6px;
+  color: #fffaf3;
+  cursor: pointer;
+  float: none;
+  font-size: 13px;
+  font-weight: 700;
+  height: 45px;
+  transition: background .18s ease, transform .18s ease;
+  width: 100%;
+}
+body.login #content-main .submit-row input[type=submit]:hover { background: #9c472d; transform: translateY(-1px); }
+body.login #content-main .errornote { border: 1px solid #e8b3a5; border-radius: 6px; font-size: 12px; margin: 0 0 18px; padding: 10px 12px; }
+body.login #footer { display: none; }
+
+@media (max-width: 520px) {
+  body.login { padding: 34px 14px; }
+  body.login #header { min-height: 136px; }
+  body.login #content { padding: 25px 22px 29px; }
+}

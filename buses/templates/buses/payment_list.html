@@ -1,0 +1,14 @@
+{% extends 'buses/base.html' %}
+{% block title %}Payments{% endblock %}
+{% block breadcrumb %}Payments{% endblock %}
+{% block content %}
+<section class="payment-ledger-page">
+	<header class="payment-ledger-heading"><div><p class="eyebrow">FINANCE / MANUAL REGISTER</p><h1>Payment book</h1><p>Staff-entered receipts and refunds. No payment processing is connected.</p></div><div class="payment-ledger-meta"><span>{{ payments|length|stringformat:'03d' }} ENTRIES</span><a class="btn btn-primary" href="{% url 'buses:payment_create' %}"><i class="bi bi-plus-lg"></i> Record entry</a></div></header>
+	<div class="payment-table-label"><span>ENTRY</span><span>ACCOUNT / PASSENGER</span><span>METHOD / TIME</span><span>AMOUNT</span><span>STATE</span><span></span></div>
+	<div class="payment-ledger-list">
+		{% for payment in payments %}
+			<article class="payment-ledger-row"><div class="payment-entry-id"><span class="payment-index">{{ forloop.counter|stringformat:'03d' }}</span><div><strong>{{ payment.reference|default:'Unreferenced' }}</strong><small>{{ payment.booking.reference }}</small></div></div><div class="payment-account"><strong>{{ payment.booking.passenger.full_name }}</strong><small><a href="{% url 'buses:ticket_detail' payment.booking.pk %}">{{ payment.booking.trip.route.origin }} &rarr; {{ payment.booking.trip.route.destination }}</a></small></div><div class="payment-method"><strong>{{ payment.get_method_display }}</strong><small>{{ payment.recorded_at|date:'M j, Y H:i' }}</small></div><div class="payment-amount">{{ payment.amount|floatformat:2 }}</div><span class="status-pill {% if payment.status == 'recorded' %}status-active{% else %}status-cancelled{% endif %}">{{ payment.get_status_display }}</span><div class="record-actions"><a class="table-icon-link" href="{% url 'buses:payment_edit' payment.pk %}" aria-label="Edit payment" title="Edit payment"><i class="bi bi-pencil"></i></a><a class="table-icon-link danger-link" href="{% url 'buses:payment_delete' payment.pk %}" aria-label="Delete payment" title="Delete payment"><i class="bi bi-trash3"></i></a></div></article>
+		{% empty %}<div class="collection-empty"><span>FINANCE / NO ENTRIES</span><i class="bi bi-receipt"></i><h2>The payment book is empty.</h2><p>Manually recorded receipts and refunds will be listed here.</p><a class="editorial-link" href="{% url 'buses:payment_create' %}">Record first payment <i class="bi bi-arrow-up-right"></i></a></div>{% endfor %}
+	</div>
+</section>
+{% endblock %}

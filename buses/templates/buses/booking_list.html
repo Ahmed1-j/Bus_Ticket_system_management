@@ -1,0 +1,27 @@
+{% extends 'buses/base.html' %}
+{% block title %}Bookings{% endblock %}
+{% block breadcrumb %}Bookings{% endblock %}
+{% block content %}
+<section class="booking-ledger-page">
+  <header class="booking-ledger-heading"><div><p class="eyebrow">PASSENGER MOVEMENT / LEDGER</p><h1>Reservations</h1><p>Every seat held, issued and released.</p></div><div class="ledger-count"><strong>{{ booking_count|stringformat:'03d' }}</strong><span>RECORDS ON FILE</span><a class="btn btn-primary" href="{% url 'buses:trip_search' %}"><i class="bi bi-plus-lg"></i> New reservation</a></div></header>
+  <form class="collection-filter booking-filter" method="get" role="search">
+    <div class="search-input-wrap"><i class="bi bi-search"></i><label class="visually-hidden" for="booking-search">Search bookings</label><input id="booking-search" class="form-control" type="search" name="q" value="{{ query }}" placeholder="Passenger, route, bus, phone or seat number"></div>
+    <select class="form-select filter-select" name="status" aria-label="Filter booking status"><option value="">All statuses</option>{% for value, label in booking_status_choices %}<option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <button class="filter-submit" type="submit"><i class="bi bi-funnel"></i><span>Filter bookings</span></button>
+    {% if query or status_filter %}<a class="filter-clear" href="{% url 'buses:booking_list' %}">Reset</a>{% endif %}
+  </form>
+  <div class="booking-ledger-columns"><span>REFERENCE / PASSENGER</span><span>ROUTE / DATE</span><span>SEAT / FARE</span><span>STATE</span><span>ACTIONS</span></div>
+  <div class="booking-ledger-list">
+    {% for booking in bookings %}
+      <article class="booking-ledger-row">
+        <div class="booking-reference"><a href="{% url 'buses:ticket_detail' booking.pk %}">{{ booking.reference }}</a><strong>{{ booking.passenger.full_name }}</strong><small>Logged {{ booking.booked_at|date:'M j, Y H:i' }}</small></div>
+        <div class="booking-route"><strong>{{ booking.trip.route.origin }} <i class="bi bi-arrow-right"></i> {{ booking.trip.route.destination }}</strong><small>{{ booking.trip.departure_date|date:'D, M j, Y' }}</small></div>
+        <div class="booking-seat"><strong>SEAT {{ booking.seat_number|stringformat:'02d' }}</strong><small>{{ booking.ticket_price|floatformat:2 }}</small></div>
+        <span class="status-pill {% if booking.status == 'booked' %}status-active{% else %}status-cancelled{% endif %}">{{ booking.get_status_display }}</span>
+        <div class="booking-row-actions"><a class="table-icon-link" href="{% url 'buses:ticket_detail' booking.pk %}" title="View ticket" aria-label="View ticket"><i class="bi bi-ticket-perforated"></i></a>{% if booking.status == 'booked' %}<form method="post" action="{% url 'buses:booking_cancel' booking.pk %}">{% csrf_token %}<button class="booking-cancel" type="submit" data-confirm="Cancel booking {{ booking.reference }}? The seat will be released.">Release seat</button></form>{% endif %}</div>
+      </article>
+    {% empty %}<div class="collection-empty"><span>LEDGER / EMPTY</span><i class="bi bi-journal-check"></i><h2>No reservations recorded.</h2><p>Bookings will be listed here as passengers reserve seats.</p><a class="editorial-link" href="{% url 'buses:trip_search' %}">Search upcoming trips <i class="bi bi-arrow-up-right"></i></a></div>{% endfor %}
+  </div>
+  {% if page_obj.paginator.num_pages > 1 %}<nav class="pagination-wrap" aria-label="Booking pagination"><span>PAGE {{ page_obj.number|stringformat:'02d' }} / {{ page_obj.paginator.num_pages|stringformat:'02d' }}</span><div class="pagination">{% if page_obj.has_previous %}<a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query|urlencode }}&status={{ status_filter|urlencode }}" aria-label="Previous page"><i class="bi bi-chevron-left"></i></a>{% endif %}{% if page_obj.has_next %}<a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query|urlencode }}&status={{ status_filter|urlencode }}" aria-label="Next page"><i class="bi bi-chevron-right"></i></a>{% endif %}</div></nav>{% endif %}
+</section>
+{% endblock %}

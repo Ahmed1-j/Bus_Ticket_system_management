@@ -1,0 +1,33 @@
+{% extends 'buses/base.html' %}
+{% block title %}Trip details{% endblock %}
+{% block breadcrumb %}Schedules / Trip details{% endblock %}
+{% block content %}
+<section class="trip-itinerary">
+  <header class="itinerary-heading">
+    <div><p class="eyebrow">SERVICE {{ trip.pk|stringformat:'03d' }} / {% if trip.status == 'scheduled' %}OPEN{% else %}{{ trip.get_status_display|upper }}{% endif %}</p><h1>{{ trip.route.origin }} <span>&rarr;</span> {{ trip.route.destination }}</h1><p>{{ trip.departure_date|date:'l, F j, Y' }} <i></i> {{ trip.bus.bus_name }} / {{ trip.bus.bus_number }}</p></div>
+    <div class="itinerary-actions"><a class="editorial-link" href="{% url 'buses:trip_search' %}"><i class="bi bi-arrow-left"></i> Back to search</a><a class="btn btn-outline-primary" href="{% url 'buses:trip_edit' trip.pk %}"><i class="bi bi-pencil"></i> Edit schedule</a></div>
+  </header>
+  <div class="itinerary-rail"><div class="itinerary-stop"><span>DEPARTURE</span><strong>{{ trip.departure_time|time:'H:i' }}</strong><small>{{ trip.departure_date|date:'D, d M' }} / {{ trip.route.origin }}</small></div><div class="itinerary-line"><span>{{ trip.route.distance_km|default:'—' }}{% if trip.route.distance_km %} KM{% endif %}</span><div><i></i><i class="bi bi-bus-front-fill"></i><i></i></div><small>{{ trip.route.estimated_duration_minutes|default:'Scheduled service' }}{% if trip.route.estimated_duration_minutes %} MIN{% endif %}</small></div><div class="itinerary-stop"><span>ARRIVAL</span><strong>{{ trip.arrival_time|time:'H:i' }}</strong><small>{{ trip.route.destination }}</small></div><div class="itinerary-fare"><span>ONE WAY</span><strong>{{ trip.ticket_price|floatformat:2 }}</strong><small>{{ trip.available_seats }} / {{ trip.bus.capacity }} seats open</small></div></div>
+</section>
+<div class="booking-workspace">
+<section class="seat-section">
+  <div class="section-heading"><div><p class="eyebrow">SELECT YOUR PLACE</p><h2>Seat map</h2></div><div class="seat-legend"><span><i class="seat-dot available"></i>Available</span><span><i class="seat-dot booked"></i>Booked</span></div></div>
+  <div class="coach-map-label"><span>FRONT / DRIVER</span><i class="bi bi-steering-wheel"></i></div>
+  <div class="seat-grid" aria-label="Seat availability">
+    {% for seat in seats %}<button class="seat {% if seat.booked %}seat-booked{% else %}seat-available{% endif %}" type="button" data-seat-number="{{ seat.number }}" aria-label="Seat {{ seat.number }} {% if seat.booked %}booked{% else %}available{% endif %}" {% if seat.booked or not can_book %}disabled{% endif %}>{{ seat.number|stringformat:'02d' }}</button>{% endfor %}
+  </div>
+</section>
+<section class="booking-form-section">
+  <p class="eyebrow">PASSENGER / RESERVATION</p><h2>Reserve a seat.</h2>
+  {% if can_book and trip.available_seats %}
+    <form method="post" class="booking-form">
+      {% csrf_token %}
+      {% if booking_form.non_field_errors %}<div class="alert alert-danger">{{ booking_form.non_field_errors }}</div>{% endif %}
+      {% for field in booking_form %}<div class="booking-field"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>{% endfor %}
+      <button class="btn btn-primary booking-confirm" type="submit"><span>Confirm reservation</span><i class="bi bi-arrow-up-right"></i></button>
+    </form>
+  {% elif not can_book %}<p class="empty-state">This trip is not currently open for booking.</p>
+  {% else %}<p class="empty-state">This trip is fully booked.</p>{% endif %}
+</section>
+</div>
+{% endblock %}

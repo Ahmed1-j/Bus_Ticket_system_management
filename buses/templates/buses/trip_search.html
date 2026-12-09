@@ -1,0 +1,36 @@
+{% extends 'buses/base.html' %}
+{% block title %}Find trips{% endblock %}
+{% block breadcrumb %}Find trips{% endblock %}
+{% block content %}
+<section class="trip-finder-page">
+  <header class="trip-finder-intro">
+    <div class="finder-kicker"><span>JOURNEY FINDER</span><span>01 / 04</span></div>
+    <h1>Find your<br><em>way forward.</em></h1>
+    <p>Search scheduled departures across the Routebook network.</p>
+  </header>
+  <form method="get" class="journey-search" role="search">
+    <div class="journey-fields">
+      {% for field in form %}<div class="journey-field"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>{% endfor %}
+    </div>
+    <button class="journey-search-submit" type="submit"><span>Search departures</span><i class="bi bi-arrow-up-right"></i></button>
+  </form>
+{% if searched %}
+  <section class="journey-results content-section">
+    <div class="results-masthead"><div><p class="eyebrow">AVAILABLE SERVICES</p><h2>Departures that fit</h2></div><span class="results-total"><strong>{{ trips|length }}</strong> OPTIONS</span></div>
+    <div class="journey-result-list">
+      {% for trip in trips %}
+        <article class="journey-result">
+          <div class="journey-date"><span>{{ trip.departure_date|date:'D' }}</span><strong>{{ trip.departure_date|date:'d' }}</strong><small>{{ trip.departure_date|date:'M Y' }}</small></div>
+          <div class="journey-route"><div class="route-endpoint"><strong>{{ trip.route.origin }}</strong><small>{{ trip.departure_time|time:'H:i' }}</small></div><div class="route-track"><span></span><i class="bi bi-bus-front-fill"></i><span></span></div><div class="route-endpoint route-endpoint-destination"><strong>{{ trip.route.destination }}</strong><small>{{ trip.arrival_time|time:'H:i' }}</small></div></div>
+          <div class="journey-service"><span>{{ trip.bus.bus_name }}</span><small>{{ trip.available_seats }} seats open</small></div>
+          <div class="journey-fare"><span>FARE</span><strong>{{ trip.ticket_price|floatformat:2 }}</strong></div>
+          <a class="journey-select" href="{% url 'buses:trip_detail' trip.pk %}" aria-label="Select seats on this trip"><i class="bi bi-arrow-up-right"></i></a>
+        </article>
+      {% empty %}
+        <div class="journey-empty"><span class="empty-serial">NO / MATCHING SERVICE</span><div><h3>No departure found.</h3><p>Try a different origin, destination, or date. Only upcoming trips with available seats are shown.</p></div><i class="bi bi-signpost-2"></i></div>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+</section>
+{% endblock %}

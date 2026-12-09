@@ -1,0 +1,68 @@
+{% extends 'buses/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<section class="page-heading dashboard-heading">
+  <div class="dashboard-title-block">
+    <div class="dashboard-dateline"><span>OPERATIONS JOURNAL</span><span>{% now "D · d M Y" %}</span></div>
+    <p class="eyebrow">THE ROUTEBOOK / CONTROL ROOM</p>
+    <h1>Keep the network<br><em>in motion.</em></h1>
+    <p class="dashboard-intro">A live view of fleet, timetable and passenger movement, drawn from this workspace’s records.</p>
+  </div>
+  <div class="dashboard-stamp"><span class="stamp-label">OPEN SEATS</span><strong class="count-up" data-count="{{ available_seats }}">{{ available_seats }}</strong><span>across upcoming services</span><a href="{% url 'buses:trip_search' %}">Browse departures <i class="bi bi-arrow-up-right"></i></a></div>
+</section>
+<section class="stat-ribbon" aria-label="Network totals">
+  <a class="stat-ribbon-item" href="{% url 'buses:bus_list' %}"><span>Fleet units</span><strong class="count-up" data-count="{{ bus_count }}">{{ bus_count }}</strong><small><i class="bi bi-bus-front"></i> Buses registered</small></a>
+  <a class="stat-ribbon-item" href="{% url 'buses:route_list' %}"><span>Route index</span><strong class="count-up" data-count="{{ route_count }}">{{ route_count }}</strong><small><i class="bi bi-signpost-2"></i> Active routes</small></a>
+  <a class="stat-ribbon-item" href="{% url 'buses:trip_list' %}"><span>Scheduled</span><strong class="count-up" data-count="{{ trip_count }}">{{ trip_count }}</strong><small><i class="bi bi-calendar3"></i> Recorded trips</small></a>
+  <a class="stat-ribbon-item" href="{% url 'buses:passenger_list' %}"><span>Passenger book</span><strong class="count-up" data-count="{{ passenger_count }}">{{ passenger_count }}</strong><small><i class="bi bi-people"></i> Registered records</small></a>
+  <a class="stat-ribbon-item" href="{% url 'buses:booking_list' %}"><span>Reservations</span><strong class="count-up" data-count="{{ booking_count }}">{{ booking_count }}</strong><small><i class="bi bi-ticket-perforated"></i> All bookings</small></a>
+  <a class="stat-ribbon-item" href="{% url 'buses:booking_list' %}"><span>Seats occupied</span><strong class="count-up" data-count="{{ occupied_seats }}">{{ occupied_seats }}</strong><small><i class="bi bi-person-lock"></i> Upcoming services</small></a>
+  <a class="stat-ribbon-item stat-revenue" href="{% url 'buses:payment_list' %}"><span>Recorded revenue</span><strong class="count-up" data-count="{{ revenue|floatformat:2 }}" data-decimals="2">{{ revenue|floatformat:2 }}</strong><small><i class="bi bi-cash-coin"></i> Not marked refunded</small></a>
+</section>
+<section class="dashboard-analytics">
+  {% if has_analytics %}
+    <div class="analytics-main">
+      <article class="chart-panel chart-primary"><div class="chart-heading"><div><p class="eyebrow">LAST SEVEN DAYS</p><h3>Booking pulse</h3></div><span class="chart-index">A / 01</span></div><p class="chart-subtitle">Reservations recorded by day</p><div class="chart-container"><canvas id="bookingTrendChart" aria-label="Daily booking trend chart"></canvas></div></article>
+      <div class="analytics-pair">
+        <article class="chart-panel"><div class="chart-heading"><div><p class="eyebrow">SIX MONTHS</p><h3>Monthly boardings</h3></div><span class="chart-index">A / 02</span></div><div class="chart-container"><canvas id="monthlyBookingChart" aria-label="Monthly booking totals"></canvas></div></article>
+        <article class="chart-panel"><div class="chart-heading"><div><p class="eyebrow">CASH DESK</p><h3>Recorded revenue</h3></div><span class="chart-index">A / 03</span></div><div class="chart-container"><canvas id="revenueTrendChart" aria-label="Daily revenue trend chart"></canvas></div></article>
+      </div>
+    </div>
+    <aside class="analytics-rail">
+      <article class="chart-panel rail-chart"><div class="chart-heading"><div><p class="eyebrow">ROUTE INDEX</p><h3>Most travelled</h3></div><span class="chart-index">B / 01</span></div><div class="chart-container"><canvas id="popularRoutesChart" aria-label="Most popular routes chart"></canvas></div></article>
+      <article class="chart-panel rail-chart"><div class="chart-heading"><div><p class="eyebrow">FLEET / LOAD</p><h3>Seat occupancy</h3></div><span class="chart-index">B / 02</span></div><div class="chart-container"><canvas id="busOccupancyChart" aria-label="Bus occupancy chart"></canvas></div></article>
+      <article class="chart-panel rail-chart"><div class="chart-heading"><div><p class="eyebrow">RESERVATIONS</p><h3>Status ledger</h3></div><span class="chart-index">B / 03</span></div><div class="chart-container"><canvas id="bookingStatusChart" aria-label="Booking status distribution chart"></canvas></div></article>
+    </aside>
+  {% else %}
+    <article class="analytics-empty"><div class="empty-illustration"><i class="bi bi-activity"></i></div><p class="eyebrow">WAITING FOR MOVEMENT</p><h3>Every route starts somewhere.</h3><p>Add a schedule or record the first booking to bring the network reports to life. No sample figures are shown.</p><div class="heading-actions"><a class="btn btn-primary" href="{% url 'buses:trip_create' %}">Build a timetable</a><a class="editorial-link" href="{% url 'buses:trip_search' %}">Find a trip <i class="bi bi-arrow-up-right"></i></a></div></article>
+  {% endif %}
+</section>
+<section class="departures-section content-section">
+  <div class="section-heading">
+    <div><p class="eyebrow">TIMETABLE / LIVE</p><h2>Next departures</h2></div>
+    <a class="editorial-link" href="{% url 'buses:trip_list' %}">Open full timetable <i class="bi bi-arrow-up-right"></i></a>
+  </div>
+  {% if upcoming_trips %}
+    <div class="departure-board table-panel"><div class="table-responsive">
+      <table class="table align-middle data-table">
+        <thead><tr><th>Line</th><th>Travel date</th><th>Leaves</th><th>Vehicle</th><th>Open seats</th><th></th></tr></thead>
+        <tbody>
+          {% for trip in upcoming_trips %}
+            <tr>
+              <td><strong>{{ trip.route.origin }}</strong><span class="route-arrow">→</span><strong>{{ trip.route.destination }}</strong></td>
+              <td>{{ trip.departure_date|date:'M j, Y' }}</td>
+              <td>{{ trip.departure_time|time:'H:i' }}</td>
+              <td>{{ trip.bus.bus_name }}</td>
+              <td><span class="availability-meter"><span style="width: {% widthratio trip.available_seats trip.bus.capacity 100 %}%"></span></span>{{ trip.available_seats }} / {{ trip.bus.capacity }}</td>
+              <td><a class="departure-open" href="{% url 'buses:trip_detail' trip.pk %}" aria-label="Open trip"><i class="bi bi-arrow-up-right"></i></a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div></div>
+  {% else %}
+    <div class="departure-empty"><span class="empty-serial">NO / DEPARTURES</span><div><strong>The board is quiet.</strong><p>Create a schedule to put the first service on the line.</p></div><a class="btn btn-primary" href="{% url 'buses:trip_create' %}">Add first service</a></div>
+  {% endif %}
+</section>
+{{ chart_data|json_script:'dashboard-chart-data' }}
+{% endblock %}

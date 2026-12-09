@@ -1,0 +1,6 @@
+{% extends 'buses/base.html' %}
+{% block title %}Delete {{ title }}{% endblock %}
+{% block breadcrumb %}Delete {{ title }}{% endblock %}
+{% block content %}
+<section class="delete-confirm-page"><p class="eyebrow">RECORD CONTROL / IRREVERSIBLE ACTION</p><h1>Remove this {{ title|lower }}?</h1><div class="delete-confirm-slip"><span class="delete-warning-icon"><i class="bi bi-exclamation-lg"></i></span><div><small>SELECTED RECORD</small><strong>{{ object }}</strong><p>This record will be removed from the workspace. Related records may prevent deletion.</p></div></div><form method="post" class="delete-confirm-actions">{% csrf_token %}<button class="btn btn-danger" type="submit" data-confirm="Delete this {{ title|lower }}? This action cannot be undone.">Confirm removal</button><a class="btn btn-outline-secondary" href="javascript:history.back()">Keep record</a></form></section>
+{% endblock %}

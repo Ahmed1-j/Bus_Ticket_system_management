@@ -1,0 +1,13 @@
+{% extends 'buses/base.html' %}
+{% block title %}Tickets{% endblock %}
+{% block breadcrumb %}Tickets{% endblock %}
+{% block content %}
+<section class="ticket-archive-page">
+	<header class="ticket-archive-heading"><div><p class="eyebrow">DOCUMENT ARCHIVE / 04</p><h1>Travel tickets</h1><p>Issued passenger documents, ready to inspect or print.</p></div><a class="editorial-link" href="{% url 'buses:booking_list' %}">Open reservation ledger <i class="bi bi-arrow-up-right"></i></a></header>
+	<div class="ticket-archive-list">
+		{% for booking in bookings %}
+			<a class="ticket-archive-row" href="{% url 'buses:ticket_detail' booking.pk %}"><span class="archive-ticket-mark"><i class="bi bi-ticket-perforated"></i></span><span class="archive-ticket-id"><small>BOOKING REF</small><strong>{{ booking.reference }}</strong></span><span class="archive-passenger"><small>PASSENGER</small><strong>{{ booking.passenger.full_name }}</strong></span><span class="archive-route"><small>LINE</small><strong>{{ booking.trip.route.origin }} <i class="bi bi-arrow-right"></i> {{ booking.trip.route.destination }}</strong></span><span class="archive-travel"><small>TRAVEL</small><strong>{{ booking.trip.departure_date|date:'M j, Y' }} / SEAT {{ booking.seat_number|stringformat:'02d' }}</strong></span><span class="status-pill {% if booking.status == 'booked' %}status-active{% else %}status-cancelled{% endif %}">{{ booking.get_status_display }}</span><i class="bi bi-arrow-up-right archive-open"></i></a>
+		{% empty %}<div class="collection-empty"><span>ARCHIVE / EMPTY</span><i class="bi bi-ticket-perforated"></i><h2>No tickets on file.</h2><p>Ticket documents are created with each confirmed booking.</p><a class="editorial-link" href="{% url 'buses:trip_search' %}">Find a trip <i class="bi bi-arrow-up-right"></i></a></div>{% endfor %}
+	</div>
+</section>
+{% endblock %}

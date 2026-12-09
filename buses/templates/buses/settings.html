@@ -1,0 +1,13 @@
+{% extends 'buses/base.html' %}
+{% block title %}Settings{% endblock %}
+{% block breadcrumb %}Settings{% endblock %}
+{% block content %}
+<section class="settings-page">
+	<header class="settings-heading"><p class="eyebrow">WORKSPACE CONFIGURATION / 06</p><h1>Preferences.</h1><p>Small adjustments to the way this desk is presented.</p></header>
+	<section class="settings-panel">
+		<div class="settings-section"><div class="settings-index">01</div><div class="settings-description"><h2>Appearance</h2><p>Choose the surface treatment for this browser. The preference is stored locally.</p></div><div class="theme-options"><button class="theme-option" type="button" data-set-theme="light"><i class="bi bi-sun"></i><span>Light</span></button><button class="theme-option" type="button" data-set-theme="dark"><i class="bi bi-moon-stars"></i><span>Dark</span></button><button class="theme-option" type="button" data-set-theme="system"><i class="bi bi-circle-half"></i><span>System</span></button></div></div>
+		<div class="settings-section"><div class="settings-index">02</div><div class="settings-description"><h2>Administration</h2><p>Manage Django users and application records in the built-in admin interface.</p></div><a class="btn btn-outline-primary" href="/admin/"><i class="bi bi-box-arrow-up-right me-1"></i>Open admin</a></div>
+		<div class="settings-section"><div class="settings-index">03</div><div class="settings-description"><h2>Data source</h2><p>This interface reads and writes to the project’s existing SQLite database.</p></div><span class="database-status"><i class="bi bi-circle-fill"></i>Local database</span></div>
+	</section>
+</section>
+{% endblock %}

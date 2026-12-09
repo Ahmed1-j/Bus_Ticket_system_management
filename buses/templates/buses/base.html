@@ -1,0 +1,84 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#25231f">
+  <title>{% block title %}Overview{% endblock %} | Routebook</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{% static 'buses/routebook.css' %}" rel="stylesheet">
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <aside class="sidebar route-sidebar" id="sidebar" aria-label="Main navigation">
+      <a class="brand" href="{% url 'buses:dashboard' %}">
+        <span class="brand-mark"><i class="bi bi-signpost-split-fill"></i></span>
+        <span class="brand-copy"><strong>Routebook</strong><small>INTERCITY / OPERATIONS</small></span>
+      </a>
+      <nav class="sidebar-nav">
+        <span class="nav-section-label">CONTROL ROOM</span>
+        <a class="side-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'buses:dashboard' %}"><i class="bi bi-grid-1x2-fill"></i><span>Overview</span><small>01</small></a>
+        <a class="side-link {% if request.resolver_match.url_name == 'trip_search' %}active{% endif %}" href="{% url 'buses:trip_search' %}"><i class="bi bi-search"></i><span>Find a trip</span><small>02</small></a>
+        <span class="nav-section-label nav-section-spaced">NETWORK</span>
+        <a class="side-link {% if 'bus_' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'buses:bus_list' %}"><i class="bi bi-bus-front"></i><span>Fleet</span><small>03</small></a>
+        <a class="side-link {% if 'route_' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'buses:route_list' %}"><i class="bi bi-signpost-2"></i><span>Routes</span><small>04</small></a>
+        <a class="side-link {% if 'trip_' in request.resolver_match.url_name and request.resolver_match.url_name != 'trip_search' %}active{% endif %}" href="{% url 'buses:trip_list' %}"><i class="bi bi-calendar3"></i><span>Timetable</span><small>05</small></a>
+        <span class="nav-section-label nav-section-spaced">PEOPLE &amp; RECORDS</span>
+        <a class="side-link {% if 'passenger_' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'buses:passenger_list' %}"><i class="bi bi-people"></i><span>Passengers</span></a>
+        <a class="side-link {% if request.resolver_match.url_name == 'booking_list' or request.resolver_match.url_name == 'booking_cancel' %}active{% endif %}" href="{% url 'buses:booking_list' %}"><i class="bi bi-journal-check"></i><span>Bookings</span></a>
+        <a class="side-link {% if 'ticket_' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'buses:ticket_list' %}"><i class="bi bi-ticket-perforated"></i><span>Tickets</span></a>
+        <span class="nav-section-label nav-section-spaced">INTELLIGENCE</span>
+        <a class="side-link {% if 'payment_' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'buses:payment_list' %}"><i class="bi bi-receipt"></i><span>Payments</span></a>
+        <a class="side-link {% if request.resolver_match.url_name == 'reports' %}active{% endif %}" href="{% url 'buses:reports' %}"><i class="bi bi-bar-chart-line"></i><span>Reports</span></a>
+        <a class="side-link {% if request.resolver_match.url_name == 'notifications' %}active{% endif %}" href="{% url 'buses:notifications' %}"><i class="bi bi-bell"></i><span>Activity</span></a>
+        <a class="side-link {% if request.resolver_match.url_name == 'settings' %}active{% endif %}" href="{% url 'buses:settings' %}"><i class="bi bi-sliders"></i><span>Settings</span></a>
+        <a class="side-link admin-link" href="/admin/"><i class="bi bi-shield-lock"></i><span>Admin</span><i class="bi bi-box-arrow-up-right side-external"></i></a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="workspace-avatar"><i class="bi bi-person-fill"></i></div>
+        <div class="workspace-user"><strong>Operations desk</strong><small>LOCAL WORKSPACE</small></div>
+        <a class="user-settings" href="{% url 'buses:settings' %}" aria-label="Workspace settings"><i class="bi bi-three-dots"></i></a>
+      </div>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button sidebar-toggle" id="sidebarToggle" type="button" aria-label="Toggle navigation" aria-controls="sidebar"><i class="bi bi-list"></i></button>
+          <div class="breadcrumbs"><span class="breadcrumb-overline">ROUTEBOOK /</span><span>{% block breadcrumb %}Overview{% endblock %}</span></div>
+        </div>
+        <div class="topbar-actions">
+          <a class="topbar-search" href="{% url 'buses:trip_search' %}"><i class="bi bi-search"></i><span>Search network</span><kbd>↵</kbd></a>
+          <a class="icon-button notification-button" href="{% url 'buses:notifications' %}" aria-label="Notifications" title="Notifications"><i class="bi bi-bell"></i></a>
+          <button class="icon-button theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme" title="Toggle theme"><i class="bi bi-moon-stars"></i></button>
+          <span class="topbar-divider"></span>
+          <a class="profile-chip" href="{% url 'buses:settings' %}"><span class="profile-avatar">OD</span><span class="profile-copy"><strong>Operations</strong><small>LOCAL DESK</small></span><i class="bi bi-chevron-down"></i></a>
+        </div>
+      </header>
+      <main class="page-wrap page-{{ request.resolver_match.url_name }}">
+        {% if messages %}
+          <div class="message-stack" aria-live="polite">
+            {% for message in messages %}
+              <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+      </main>
+      <footer class="workspace-footer"><span>ROUTEBOOK <i>·</i> TRANSIT CONTROL</span><span>LOCAL WORKSPACE <b></b> SQLITE</span></footer>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="{% static 'buses/app.js' %}" defer></script>
+  {% block page_scripts %}{% endblock %}
+</body>
+</html>

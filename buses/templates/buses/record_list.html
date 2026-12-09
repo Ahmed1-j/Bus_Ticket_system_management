@@ -1,0 +1,72 @@
+{% extends 'buses/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block breadcrumb %}{{ title }}{% endblock %}
+{% block content %}
+<section class="collection-page collection-{{ kind }}">
+  <header class="collection-heading">
+    <div class="collection-title">
+      <p class="eyebrow">ROUTEBOOK / {% if kind == 'bus' %}FLEET REGISTER{% elif kind == 'route' %}NETWORK LEDGER{% elif kind == 'trip' %}RUNNING ORDER{% else %}PASSENGER INDEX{% endif %}</p>
+      <h1>{{ title }}</h1>
+      <p>{% if kind == 'bus' %}Vehicles assigned to the operating network.{% elif kind == 'route' %}Origins, destinations and service geometry.{% elif kind == 'trip' %}Departure board and service assignments.{% else %}Contact records and passenger booking history.{% endif %}</p>
+    </div>
+    <div class="collection-heading-tools">
+      <div class="collection-total"><strong>{{ page_obj.paginator.count }}</strong><span>RECORDS</span></div>
+      <a class="btn btn-primary" href="{% url create_url %}"><i class="bi bi-plus-lg me-1"></i>{% if kind == 'bus' %}Register bus{% elif kind == 'route' %}New route{% elif kind == 'trip' %}New schedule{% else %}Add passenger{% endif %}</a>
+    </div>
+  </header>
+  <div class="collection-rule"><span>REGISTER / {{ kind|upper }}</span><span>PAGE {{ page_obj.number|stringformat:'02d' }}</span></div>
+  <form class="collection-filter" method="get" role="search">
+    <div class="search-input-wrap"><i class="bi bi-search"></i><label class="visually-hidden" for="record-search">Search {{ title|lower }}</label><input id="record-search" class="form-control" type="search" name="q" value="{{ query }}" placeholder="Search {% if kind == 'bus' %}name, number, plate or type{% elif kind == 'route' %}origin or destination{% elif kind == 'trip' %}route or bus{% else %}name, email or phone{% endif %}"></div>
+    {% if kind == 'bus' %}<select class="form-select filter-select" name="status" aria-label="Filter bus status"><option value="">All statuses</option>{% for status in bus_status_choices %}<option value="{{ status }}" {% if status_filter == status %}selected{% endif %}>{{ status }}</option>{% endfor %}</select><select class="form-select filter-select" name="bus_type" aria-label="Filter bus type"><option value="">All bus types</option>{% for bus_type in bus_type_choices %}<option value="{{ bus_type }}" {% if bus_type_filter == bus_type %}selected{% endif %}>{{ bus_type }}</option>{% endfor %}</select>{% endif %}
+    {% if kind == 'trip' %}<select class="form-select filter-select" name="status"><option value="">All statuses</option>{% for value, label in trip_status_choices %}<option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><input class="form-control filter-date" type="date" name="date" value="{{ date_filter }}" aria-label="Departure date">{% endif %}
+    <button class="filter-submit" type="submit"><i class="bi bi-funnel"></i><span>Filter register</span></button>
+    {% if query or status_filter or date_filter %}<a class="filter-clear" href="?">Reset</a>{% endif %}
+  </form>
+
+  {% if kind == 'bus' %}
+  <section class="fleet-register" aria-label="Bus fleet">
+    {% for record in records %}
+      <article class="fleet-entry">
+        <div class="fleet-unit"><span>UNIT</span><strong>{{ record.pk|stringformat:'03d' }}</strong></div>
+        <div class="fleet-identity"><span class="fleet-status"><i></i>{{ record.status }}</span><h2><a href="{% url 'buses:bus_detail' record.pk %}">{{ record.bus_name }}</a></h2><small>{{ record.bus_number }} / {{ record.plate_number }}</small></div>
+        <div class="fleet-spec"><span>VEHICLE TYPE</span><strong>{{ record.bus_type }}</strong></div>
+        <div class="fleet-capacity"><span>CAPACITY / OCCUPANCY</span><strong>{{ record.occupancy_percent }}<small>%</small></strong><div class="mini-meter"><span style="width: {{ record.occupancy_percent }}%"></span></div><small>{{ record.capacity }} seats</small></div>
+        <div class="record-actions"><a class="table-icon-link" href="{% url 'buses:bus_edit' record.pk %}" title="Edit bus" aria-label="Edit bus"><i class="bi bi-pencil"></i></a><a class="table-icon-link danger-link" href="{% url 'buses:bus_delete' record.pk %}" title="Delete bus" aria-label="Delete bus"><i class="bi bi-trash3"></i></a></div>
+      </article>
+    {% empty %}<div class="collection-empty"><span>FLEET / 000</span><i class="bi bi-bus-front"></i><h2>No vehicles on register.</h2><p>Register the first bus to begin assigning services.</p><a class="editorial-link" href="{% url create_url %}">Register a bus <i class="bi bi-arrow-up-right"></i></a></div>{% endfor %}
+  </section>
+  {% elif kind == 'route' %}
+  <section class="route-register" aria-label="Routes">
+    {% for record in records %}
+      <article class="route-entry"><div class="route-number">R / {{ record.pk|stringformat:'03d' }}</div><a class="route-places" href="{% url 'buses:route_detail' record.pk %}"><span>{{ record.origin }}</span><i class="bi bi-arrow-right"></i><strong>{{ record.destination }}</strong></a><div class="route-metric"><span>DISTANCE</span><strong>{% if record.distance_km %}{{ record.distance_km }} <small>km</small>{% else %}—{% endif %}</strong></div><div class="route-metric"><span>EST. RUN TIME</span><strong>{% if record.estimated_duration_minutes %}{{ record.estimated_duration_minutes }} <small>min</small>{% else %}—{% endif %}</strong></div><div class="route-metric"><span>SERVICES</span><strong>{{ record.trips.count }}</strong></div><div class="record-actions"><a class="table-icon-link" href="{% url 'buses:route_edit' record.pk %}" title="Edit route" aria-label="Edit route"><i class="bi bi-pencil"></i></a><a class="table-icon-link danger-link" href="{% url 'buses:route_delete' record.pk %}" title="Delete route" aria-label="Delete route"><i class="bi bi-trash3"></i></a></div></article>
+    {% empty %}<div class="collection-empty"><span>NETWORK / UNMAPPED</span><i class="bi bi-signpost-2"></i><h2>No routes entered.</h2><p>Start the route ledger by adding an origin and destination.</p><a class="editorial-link" href="{% url create_url %}">Create a route <i class="bi bi-arrow-up-right"></i></a></div>{% endfor %}
+  </section>
+  {% elif kind == 'passenger' %}
+  <section class="passenger-register" aria-label="Passengers">
+    {% for record in records %}
+      <article class="passenger-entry"><div class="passenger-index">P / {{ record.pk|stringformat:'03d' }}</div><div class="passenger-name"><a href="{% url 'buses:passenger_detail' record.pk %}">{{ record.full_name }}</a><small>{{ record.email|default:'EMAIL NOT PROVIDED' }}</small></div><div class="passenger-contact"><span>CONTACT</span><strong>{{ record.phone }}</strong></div><div class="passenger-history"><span>BOOKINGS</span><strong>{{ record.bookings.count }}</strong></div><div class="record-actions"><a class="table-icon-link" href="{% url 'buses:passenger_edit' record.pk %}" title="Edit passenger" aria-label="Edit passenger"><i class="bi bi-pencil"></i></a><a class="table-icon-link danger-link" href="{% url 'buses:passenger_delete' record.pk %}" title="Delete passenger" aria-label="Delete passenger"><i class="bi bi-trash3"></i></a></div></article>
+    {% empty %}<div class="collection-empty"><span>PASSENGERS / 000</span><i class="bi bi-person-lines-fill"></i><h2>No passenger records.</h2><p>Passenger profiles will appear here as they are registered.</p><a class="editorial-link" href="{% url create_url %}">Add first passenger <i class="bi bi-arrow-up-right"></i></a></div>{% endfor %}
+  </section>
+  {% else %}
+  <section class="timetable-board" aria-label="Trip schedules">
+    <div class="table-panel"><div class="table-responsive"><table class="table align-middle data-table">
+      <thead><tr><th>Route / service</th><th>Travel date</th><th>Departure / arrival</th><th>Vehicle</th><th>Available</th><th>Fare</th><th>Status</th><th></th></tr></thead>
+      <tbody>{% for record in records %}<tr>
+        <td><a class="record-primary" href="{% url 'buses:trip_detail' record.pk %}">{{ record.route.origin }} <span class="route-arrow">&rarr;</span> {{ record.route.destination }}</a><small class="table-subline">{{ record.route.distance_km|default:'—' }}{% if record.route.distance_km %} km{% endif %}</small></td>
+        <td>{{ record.departure_date|date:'D, M j' }}</td><td>{{ record.departure_time|time:'H:i' }}<small class="table-subline">Arrives {{ record.arrival_time|time:'H:i' }}</small></td>
+        <td>{{ record.bus.bus_name }}<small class="table-subline">{{ record.bus.bus_number }}</small></td><td><span class="mini-meter"><span style="width: {% widthratio record.available_seats record.bus.capacity 100 %}%"></span></span>{{ record.available_seats }} / {{ record.bus.capacity }}</td>
+        <td>{{ record.ticket_price|floatformat:2 }}</td><td><span class="status-pill {% if record.status == 'scheduled' %}status-active{% elif record.status == 'cancelled' %}status-cancelled{% else %}status-neutral{% endif %}">{{ record.get_status_display }}</span></td>
+        <td class="record-actions"><a class="table-icon-link" href="{% url 'buses:trip_edit' record.pk %}" title="Edit schedule" aria-label="Edit schedule"><i class="bi bi-pencil"></i></a><a class="table-icon-link danger-link" href="{% url 'buses:trip_delete' record.pk %}" title="Delete schedule" aria-label="Delete schedule"><i class="bi bi-trash3"></i></a></td>
+      </tr>{% empty %}<tr><td colspan="8"><div class="collection-empty"><span>TIMETABLE / CLEAR</span><i class="bi bi-calendar2-week"></i><h2>No services scheduled.</h2><p>Add a trip to publish the next departure.</p><a class="editorial-link" href="{% url create_url %}">Create a schedule <i class="bi bi-arrow-up-right"></i></a></div></td></tr>{% endfor %}</tbody>
+    </table></div></div>
+  </section>
+  {% endif %}
+
+  {% if page_obj.paginator.num_pages > 1 %}
+  <nav class="pagination-wrap" aria-label="Pagination"><span>PAGE {{ page_obj.number|stringformat:'02d' }} / {{ page_obj.paginator.num_pages|stringformat:'02d' }}</span><div class="pagination">
+    {% if page_obj.has_previous %}<a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query|urlencode }}&status={{ status_filter|urlencode }}&date={{ date_filter|urlencode }}&bus_type={{ bus_type_filter|urlencode }}" aria-label="Previous page"><i class="bi bi-chevron-left"></i></a>{% endif %}
+    {% if page_obj.has_next %}<a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query|urlencode }}&status={{ status_filter|urlencode }}&date={{ date_filter|urlencode }}&bus_type={{ bus_type_filter|urlencode }}" aria-label="Next page"><i class="bi bi-chevron-right"></i></a>{% endif %}
+  </div></nav>
+  {% endif %}
+</section>
+{% endblock %}

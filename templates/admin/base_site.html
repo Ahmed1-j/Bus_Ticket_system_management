@@ -1,0 +1,25 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | Routebook Operations{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'buses/admin.css' %}">
+{% endblock %}
+
+{% block branding %}
+  <div id="site-name">
+    <a href="{% url 'admin:index' %}" class="routebook-admin-brand">
+      <span class="routebook-admin-mark" aria-hidden="true">R</span>
+      <span><strong>Routebook</strong><small>OPERATIONS CONSOLE</small></span>
+    </a>
+  </div>
+{% endblock %}
+
+{% block nav-global %}
+  <div class="routebook-admin-links">
+    <span class="routebook-admin-context">Transit management</span>
+    <a class="routebook-dashboard-link" href="{% url 'buses:dashboard' %}"><span aria-hidden="true">&larr;</span> Back to dashboard</a>
+  </div>
+{% endblock %}
